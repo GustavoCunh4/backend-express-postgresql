@@ -34,11 +34,46 @@ Estrutura de pastas:
 - `src/middlewares/` autenticacao, validacao e tratamento de erros
 - `src/utils/` infra e logging
 - `api/` handler serverless utilizado na Vercel
+- `frontend/` SPA em React que consome os mesmos endpoints com autenticao JWT
+
+## Frontend React (Vite + React Router)
+- Crie o arquivo `frontend/.env` com base em `frontend/.env.example`:
+  ```ini
+  VITE_API_BASE_URL=http://localhost:3000
+  VITE_HELP_LINK=https://seu-link-de-documentacao-ou-frontend
+  VITE_STATUS_LINK=https://status.do.seu.backend
+  ```
+- Instale as dependencias e rode localmente:
+  ```bash
+  cd frontend
+  npm install
+  npm run dev
+  ```
+- A SPA inclui:
+  - Fluxos completos de cadastro, login e logout com persistencia do token em `localStorage`.
+  - Guardas de rota (`ProtectedRoute`) que bloqueiam `/dashboard` quando o JWT expira; o timer usa o `exp` do token e tambem invalida quando o backend retorna `401`.
+  - Toasts e loadings com links externos configuraveis (requisito "ToastLinks" / "LoadingLinks") para divulgar status/deploys no ato do sucesso/erro.
+  - Dashboard responsivo com CRUD completo de tarefas (GET/POST/PUT/DELETE), filtros e formularios reutilizaveis feitos apenas com Fetch API.
+  - Feedback visual para carregamento, erros e expiracao, inclusive instruindo o usuario a refazer login.
+- Scripts uteis:
+  - `npm run dev` -> modo desenvolvimento.
+  - `npm run build` -> build de producao.
+  - `npm run preview` -> servir o build localmente.
+
+### Deploy de dois frontends (MongoDB e PostgreSQL)
+1. Importe este repositorio duas vezes no Vercel (ou plataforma equivalente) apontando para a pasta `frontend`.
+2. Configure variaveis diferentes para cada projeto:
+   - Projeto Postgres: `VITE_API_BASE_URL=https://seu-backend-postgres.vercel.app`
+   - Projeto Mongo: `VITE_API_BASE_URL=https://seu-backend-mongo.vercel.app`
+   - Opcionalmente personalize `VITE_HELP_LINK` e `VITE_STATUS_LINK` para cada deploy, apontando para documentacao/status do respectivo backend.
+3. Publique os dois dominios (ex.: `pg.seudominio.com` e `mongo.seudominio.com`) e referencie-os no final do README quando estiverem ativos.
 
 ## Requisitos
 - Node.js 18+ (recomendado 20 ou 22)
 - PostgreSQL local ou em provedor gerenciado
 - Opcional: Docker para subir PostgreSQL rapidamente
+
+Para testar a expiracao automatica do token JWT solicitada no enunciado, defina `JWT_EXPIRES=5s` no `.env` do backend, realize o login pelo frontend e aguarde alguns segundos: o app detectara o `401` ou o timer de expiracao embutido no payload e redirecionara para a tela de login exibindo o toast com link externo.
 
 ## Configuracao do Ambiente
 Crie um arquivo `.env` na raiz do projeto com as variaveis:
